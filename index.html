@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영상 프롬프트 스튜디오 · AI 영상 프롬프트 만들기와 고치기</title>
+<meta name="description" content="영상 지식이 없어도 AI 영상 프롬프트를 쉽게 만들고, 내 프롬프트의 빠진 부분을 진단해 고칠 수 있는 무료 도구">
+<style>
+:root{
+  --bg:#f6f7fb;--card:#fff;--ink:#1f2433;--sub:#667085;--line:#e3e6ef;
+  --pri:#4f46e5;--pri-ink:#fff;--pri-soft:#eef0ff;--ok:#12a36b;--ok-soft:#e6f7f0;
+  --warn:#b45309;--warn-soft:#fff4e0;--r:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#12141c;--card:#1b1e2a;--ink:#eceef6;--sub:#9aa1b5;--line:#2c3040;
+    --pri:#8b84ff;--pri-ink:#12141c;--pri-soft:#262a4a;--ok:#34d399;--ok-soft:#14352b;--warn:#fbbf24;--warn-soft:#3a2f12}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;line-height:1.55;font-size:15px}
+.wrap{max-width:1200px;margin:0 auto;padding:26px 18px 48px}
+header h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}
+header p{margin:0;color:var(--sub);max-width:780px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin:18px 0 6px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.ctl{display:flex;align-items:center;gap:8px}
+.ctl>span{font-size:13px;color:var(--sub);font-weight:600}
+.ctl select{width:auto;padding:6px 10px}
+.seg2{display:flex;gap:6px}
+.seg2 label{position:relative}
+.seg2 input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg2 span{display:inline-block;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-weight:600;font-size:14px}
+.seg2 input:checked+span{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.seg2 input:focus-visible+span{outline:2px solid var(--pri);outline-offset:2px}
+.tabs{display:flex;gap:8px;margin:14px 0 16px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer}
+.tab.on{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.pane[hidden]{display:none}
+.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card h2{margin:0 0 12px;font-size:16px}
+.card h2 small{color:var(--sub);font-weight:400;margin-left:6px}
+.field{display:block;margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field>.l{display:block;font-weight:600;font-size:13.5px;margin-bottom:4px}
+.req{color:#e11d48;margin-left:3px}
+.hint{display:block;color:var(--sub);font-size:12.5px;margin-top:3px}
+input[type=text],select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);border-color:transparent}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chip span{display:inline-block;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:13.5px}
+.chip input:checked+span{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.chip input:focus-visible+span{outline:2px solid var(--pri);outline-offset:2px}
+.check{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:14px}
+.check input{margin-top:4px}
+.seg{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.seg label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pbtn{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit}
+.pbtn b{display:block;font-size:14px}
+.pbtn small{color:var(--sub);font-size:12px}
+.pbtn.on{border-color:var(--pri);background:var(--pri-soft);outline:1px solid var(--pri)}
+.pbtn:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.scene{border:1px dashed var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg)}
+.scene-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.scene label{display:block;font-size:13px;font-weight:600;margin-bottom:8px}
+.scene textarea,.scene input{margin-top:3px;background:var(--card)}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--pri)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.out{position:sticky;top:14px;max-height:calc(100vh - 28px);display:flex;flex-direction:column}
+.out .card{display:flex;flex-direction:column;min-height:0}
+.out-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.out-h h2{margin:0}
+.cnt{color:var(--sub);font-size:12.5px}
+.meter{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.m{font-size:12.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--sub)}
+.m.ok{background:var(--ok-soft);border-color:transparent;color:var(--ok);font-weight:600}
+.warn{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:8px 11px;font-size:13px;margin-bottom:8px}
+.warn[hidden],.meter[hidden]{display:none}
+.result{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;min-height:220px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:14px;margin-bottom:12px;flex:1}
+.result.ph{color:var(--sub)}
+.tip{color:var(--sub);font-size:12.5px;margin-top:10px}
+mark{background:var(--pri-soft);color:var(--ink);border-radius:4px;padding:1px 3px;box-shadow:inset 0 -2px 0 var(--pri)}
+.diag{display:flex;flex-direction:column;gap:8px}
+.drow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.drow-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.drow-h b{font-size:14px}
+.state{border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;padding:3px 11px;font-size:12.5px;cursor:pointer;font-weight:600}
+.state.has{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.fix{margin-top:8px}
+.fix .minis{display:flex;gap:10px;flex-wrap:wrap}
+.fix .minis label{display:flex;gap:5px;align-items:center;font-size:13px}
+.vague{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.vague span{background:var(--warn-soft);color:var(--warn);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.libhead{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.libhead input{max-width:320px}
+.group{margin-bottom:22px}
+.group h3{margin:0 0 4px;font-size:16px}
+.group>p{margin:0 0 10px;color:var(--sub);font-size:13.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.lcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:6px}
+.lcard h4{margin:0;font-size:15px}
+.badge{display:inline-block;background:var(--pri-soft);color:var(--pri);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;margin-left:6px}
+.lcard p{margin:0;color:var(--sub);font-size:13.5px}
+.ph2{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+.pair{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.pair h3{margin:0 0 10px;font-size:16px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmp h5{margin:0 0 4px;font-size:13px;color:var(--sub)}
+.cmp .bx{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.cmp .good .bx{border-color:var(--ok)}
+.why{margin:10px 0 0;padding-left:18px;color:var(--sub);font-size:13.5px}
+footer{margin-top:26px;color:var(--sub);font-size:12.5px;line-height:1.7}
+body[data-lvl="easy"] .adv{display:none}
+#pane-make[data-kind="clip"] .plan-only{display:none}
+#pane-make[data-kind="plan"] .clip-only{display:none}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .out{position:static;max-height:none}
+  .row2,.cmp{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body data-lvl="easy">
+<div class="wrap">
+  <header>
+    <h1>🎬 영상 프롬프트 스튜디오</h1>
+    <p>영상 용어를 몰라도 괜찮아요. 고르고 채우기만 하면 AI 영상 도구에 넣을 프롬프트가 만들어지고, 내가 쓴 프롬프트는 빠진 부분을 찾아 고칠 수 있어요. 입력한 내용은 이 브라우저 안에서만 처리돼요.</p>
+  </header>
+
+  <div class="bar">
+    <div class="ctl"><span>난이도</span>
+      <div class="seg2" role="radiogroup" aria-label="난이도">
+        <label><input type="radio" name="lvl" value="easy" checked><span>쉬운 모드</span></label>
+        <label><input type="radio" name="lvl" value="adv"><span>상세 모드</span></label>
+      </div>
+    </div>
+    <label class="ctl"><span>출력 언어</span>
+      <select id="lang"><option value="ko" selected>한국어</option><option value="en">English</option></select>
+    </label>
+    <label class="ctl"><span>영상 도구</span>
+      <select id="tool"><option value="any" selected>모든 영상 AI (중립)</option><option value="gemini">Gemini · Google Vids</option></select>
+    </label>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab on" role="tab" aria-selected="true" data-tab="make">① 새로 만들기</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="fix">② 내 프롬프트 고치기</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="lib">③ 쉬운 영상 용어</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="ex">④ 전후 예시</button>
+  </div>
+
+  <!-- ===================== ① 새로 만들기 ===================== -->
+  <section class="pane" id="pane-make" data-kind="clip">
+    <div class="layout">
+      <form class="col" id="makeForm" onsubmit="return false">
+        <section class="card">
+          <h2>무엇을 만들까요?</h2>
+          <div class="seg">
+            <label><input type="radio" name="kind" value="clip" checked> 클립 프롬프트 <small class="hint" style="display:inline">(영상 AI에 바로 넣기)</small></label>
+            <label><input type="radio" name="kind" value="plan"> 영상 전체 기획서 <small class="hint" style="display:inline">(AI에게 구성안 시키기)</small></label>
+          </div>
+          <span class="hint">처음이라면: ① 느낌 고르기 → ② 내용 쓰기 → ③ 복사해서 영상 AI에 붙여넣기</span>
+        </section>
+
+        <section class="card">
+          <h2>1. 어떤 느낌으로 만들까요? <small>고르면 연출이 한 번에 채워져요</small></h2>
+          <div class="presets" id="presets"></div>
+        </section>
+
+        <section class="card clip-only">
+          <h2>2. 장면 내용 <small>필수 2칸</small></h2>
+          <label class="field"><span class="l">누가·무엇이 나오나요?<span class="req">*</span></span>
+            <input type="text" id="c_subject" placeholder="예: 우산을 든 여성 / 갓 내린 커피가 담긴 흰 머그컵">
+          </label>
+          <label class="field"><span class="l">무엇을 하나요?<span class="req">*</span></span>
+            <input type="text" id="c_action" placeholder="예: 비 내리는 골목을 천천히 걸어간다">
+            <span class="hint">한 클립에는 한 가지 행동만 쓰는 것이 안정적이에요.</span>
+          </label>
+          <label class="field"><span class="l">어디에서, 언제?</span>
+            <input type="text" id="c_setting" placeholder="예: 한적한 서울 골목, 비 오는 저녁, 젖은 바닥에 가로등 불빛">
+          </label>
+        </section>
+
+        <section class="card plan-only">
+          <h2>2. 영상 기획 <small>필수 3칸</small></h2>
+          <label class="field"><span class="l">영상 주제<span class="req">*</span></span>
+            <input type="text" id="p_topic" placeholder="예: 생성형 AI 시대의 AI 윤리 3원칙"></label>
+          <label class="field"><span class="l">시청 대상<span class="req">*</span></span>
+            <input type="text" id="p_aud" placeholder="예: AI 기초 지식이 있는 대학원생">
+            <span class="hint">직업·나이·사전 지식 수준을 적을수록 눈높이가 맞춰져요.</span></label>
+          <label class="field"><span class="l">영상 목적</span>
+            <select id="p_purpose"><option selected>개념 설명</option><option>방법 안내(튜토리얼)</option><option>사례 소개</option><option>요약·정리</option><option>채널·강의 소개(홍보)</option></select></label>
+          <label class="field"><span class="l">핵심 메시지 (한 문장)<span class="req">*</span></span>
+            <input type="text" id="p_msg" placeholder="예: AI 윤리는 매일의 사용 습관에서 시작된다">
+            <span class="hint">영상을 다 본 사람이 기억해야 할 단 하나의 문장이에요.</span></label>
+        </section>
+
+        <section class="card">
+          <h2>3. 영상 느낌 다듬기</h2>
+          <label class="field"><span class="l">영상 종류</span><select id="f_style"></select></label>
+          <div class="field"><span class="l">분위기 (여러 개 선택)</span><div class="chips" id="tones"></div></div>
+          <div class="adv">
+            <div class="row2">
+              <label class="field"><span class="l">샷 크기</span><select id="f_shot"></select></label>
+              <label class="field"><span class="l">카메라 움직임</span><select id="f_cam"></select></label>
+            </div>
+            <div class="row2">
+              <label class="field"><span class="l">조명</span><select id="f_light"></select></label>
+              <label class="field"><span class="l">색감</span><select id="f_color"></select></label>
+            </div>
+            <label class="field"><span class="l">속도·리듬</span><select id="f_pace"></select></label>
+            <label class="field clip-only"><span class="l">사람 등장 여부</span>
+              <select id="c_people"><option value="" selected>자동 (AI가 정함)</option><option value="yes">사람이 나와요</option><option value="no">사람은 나오지 않아요</option><option value="back">뒷모습·실루엣만 나와요</option></select>
+              <span class="hint">장면마다 인물이 달라지는 문제를 줄이고 싶을 때 지정하세요.</span></label>
+            <label class="field"><span class="l">추가로 원하는 느낌 (자유 입력)</span>
+              <input type="text" id="f_vnote" placeholder="예: 필름 카메라로 찍은 듯한 질감"></label>
+          </div>
+        </section>
+
+        <section class="card plan-only">
+          <h2>4. 구성</h2>
+          <div class="row2">
+            <label class="field"><span class="l">오프닝 (첫 5초)</span>
+              <select id="p_hook"><option selected>Gemini가 추천</option><option>질문으로 시작</option><option>결론부터 말하기</option><option>놀라운 사실로 시작</option></select></label>
+            <label class="field"><span class="l">마무리</span>
+              <select id="p_end"><option selected>핵심 요약으로 마무리</option><option>구독·좋아요 유도</option><option>다음 영상 예고</option><option>질문을 남기며 마무리</option></select></label>
+          </div>
+          <div class="seg">
+            <label><input type="radio" name="sceneMode" value="auto" checked> AI가 장면 제안</label>
+            <label><input type="radio" name="sceneMode" value="manual"> 직접 입력</label>
+          </div>
+          <div id="sceneBox" hidden>
+            <div id="scenes"></div>
+            <button type="button" class="btn sm" id="addScene">+ 장면 추가</button>
+            <span class="hint">비워 둔 칸은 AI가 채워요. 장면마다 메시지는 하나만 담으세요.</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>5. 길이·형식</h2>
+          <div class="row2">
+            <label class="field clip-only"><span class="l">클립 길이</span>
+              <select id="dur"><option value="4">4초</option><option value="6">6초</option><option value="8" selected>8초</option><option value="10">10초</option><option value="15">15초</option></select>
+              <span class="hint">도구마다 만들 수 있는 길이가 달라요. 도구 안내를 확인하세요.</span></label>
+            <label class="field plan-only"><span class="l">영상 길이</span>
+              <select id="p_len"><option value="0.5">30초</option><option value="1">1분</option><option value="2">2분</option><option value="3" selected>3분</option><option value="5">5분</option><option value="10">10분</option></select></label>
+            <label class="field"><span class="l">화면비</span>
+              <select id="aspect"><option selected>16:9</option><option>9:16</option><option>1:1</option></select>
+              <span class="hint">16:9 가로(유튜브), 9:16 세로(쇼츠·릴스)</span></label>
+          </div>
+        </section>
+
+        <section class="card clip-only adv">
+          <h2>6. 소리</h2>
+          <label class="field"><span class="l">소리 지시 <small class="hint" style="display:inline">(소리를 만들어 주는 도구일 때)</small></span>
+            <select id="c_sound"><option value="" selected>자동 (AI가 정함)</option><option value="amb">주변 소리·효과음 중심</option><option value="bgm">잔잔한 배경음악</option><option value="mute">무음</option></select></label>
+        </section>
+
+        <section class="card plan-only">
+          <h2>6. 나레이션·자막·음악</h2>
+          <div class="row2">
+            <label class="field"><span class="l">나레이션 말투</span>
+              <select id="p_nar"><option selected>~해요체 (부드러운 구어체)</option><option>~합니다체 (격식 있는 구어체)</option><option>~거예요 (친근한 설명체)</option><option>나레이션 없이 자막만</option></select></label>
+            <label class="field"><span class="l">배경음악</span>
+              <select id="p_bgm"><option selected>잔잔한 음악</option><option>경쾌한 음악</option><option>없음 (나레이션 중심)</option><option>AI가 추천</option></select></label>
+          </div>
+          <div class="adv">
+            <label class="field"><span class="l">목소리 느낌</span>
+              <input type="text" id="p_voice" placeholder="예: 20대 여성, 차분하고 또렷하게, 보통 속도"></label>
+            <label class="field"><span class="l">자막 규칙</span>
+              <select id="p_sub"><option value="" selected>자동</option><option>하단 중앙, 한 줄 15자 안팎, 핵심어 강조</option><option>화면 상단, 짧은 키워드 위주</option><option>자막 없음</option></select></label>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>7. 제약</h2>
+          <label class="check"><input type="checkbox" id="noText" checked><span>화면 속 글자·자막을 영상에 넣지 않기 <small class="hint" style="display:inline">(AI가 만든 글자는 깨지기 쉬워요)</small></span></label>
+          <label class="check"><input type="checkbox" id="noLogo" checked><span>로고·상표·워터마크 없음</span></label>
+          <label class="check"><input type="checkbox" id="noFace"><span>인물 얼굴 클로즈업 피하기</span></label>
+          <label class="check plan-only"><input type="checkbox" id="p_fact" checked><span>불확실한 수치·사례는 지어내지 말고 [확인 필요]로 표시</span></label>
+          <label class="field plan-only" style="margin-top:10px"><span class="l">꼭 넣을 것</span>
+            <textarea id="p_must" rows="2" placeholder="한 줄에 하나씩&#10;예: 세 가지 원칙을 모두 다룰 것"></textarea></label>
+          <label class="field" style="margin-top:10px"><span class="l">빼거나 피할 것</span>
+            <textarea id="avoid" rows="2" placeholder="한 줄에 하나씩&#10;예: 어두운 분위기, 특정 기업 비판"></textarea></label>
+        </section>
+
+        <section class="card clip-only">
+          <h2>8. 출력 형태</h2>
+          <div class="seg">
+            <label><input type="radio" name="outform" value="para" checked> 한 문단형 (바로 붙여넣기)</label>
+            <label><input type="radio" name="outform" value="list"> 항목형 (읽기 쉬움)</label>
+          </div>
+        </section>
+
+        <section class="card plan-only">
+          <h2>8. 받고 싶은 결과물</h2>
+          <label class="check"><input type="checkbox" name="fmt" value="장면별 표 (장면 번호 | 화면 | 나레이션 | 자막 | 예상 시간)" checked><span>장면별 표</span></label>
+          <label class="check"><input type="checkbox" name="fmt" value="전체 나레이션 대본 (이어서 소리 내어 읽을 수 있게)" checked><span>전체 나레이션 대본</span></label>
+          <label class="check"><input type="checkbox" name="fmt" value="clip" checked><span>장면별 영상 생성 프롬프트 <small class="hint" style="display:inline">(클립 1개당 1개)</small></span></label>
+          <label class="check"><input type="checkbox" name="fmt" value="화면에 넣을 자막 문구 모음"><span>자막 문구 모음</span></label>
+          <label class="check"><input type="checkbox" name="fmt" value="제작 후 점검 체크리스트 (자막 오탈자, 음악이 나레이션을 덮지 않는지, 길이, 저작권)"><span>최종 점검 체크리스트</span></label>
+          <label class="check"><input type="checkbox" name="fmt" value="유튜브 업로드용 썸네일 문구·제목·설명란 문구 제안"><span>썸네일·제목·설명란 문구</span></label>
+          <label class="field adv" style="margin-top:10px"><span class="l">진행 방식</span>
+            <select id="p_flow"><option value="all" selected>한 번에 모두 작성</option><option value="outline">장면 개요 먼저 → 확인 후 상세</option><option value="script">대본 먼저 확정 → 그다음 영상화</option></select></label>
+        </section>
+      </form>
+
+      <aside class="out">
+        <div class="card">
+          <div class="out-h"><h2>생성된 프롬프트</h2><span class="cnt" id="m_count"></span></div>
+          <div class="meter" id="m_meter" hidden></div>
+          <div class="warn" id="m_warn" hidden></div>
+          <div class="result ph" id="m_result" aria-live="polite"></div>
+          <div class="actions">
+            <button type="button" class="btn pri" id="m_copy">복사하기</button>
+            <button type="button" class="btn" id="m_dl">.txt 저장</button>
+            <button type="button" class="btn" id="m_example">예시 불러오기</button>
+            <button type="button" class="btn" id="m_reset">초기화</button>
+          </div>
+          <p class="tip" id="m_tip"></p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== ② 고치기 ===================== -->
+  <section class="pane" id="pane-fix" hidden>
+    <div class="layout">
+      <div class="col">
+        <section class="card">
+          <h2>내 프롬프트 붙여넣기</h2>
+          <textarea id="x_input" rows="6" placeholder="예: 커피 광고 영상 멋지게 만들어줘"></textarea>
+          <div class="actions" style="margin-top:10px">
+            <button type="button" class="btn sm" id="x_clear">지우기</button>
+          </div>
+          <span class="hint">진단은 키워드를 찾는 방식이라 틀릴 수 있어요. 아래 ‘있음/없음’ 버튼을 눌러 직접 바꿀 수 있어요.</span>
+        </section>
+        <section class="card">
+          <h2>진단 <small id="x_score"></small></h2>
+          <div class="warn" id="x_flags" hidden></div>
+          <div class="vague" id="x_vague"></div>
+          <div class="diag" id="x_diag"></div>
+        </section>
+      </div>
+      <aside class="out">
+        <div class="card">
+          <div class="out-h"><h2>개선된 프롬프트</h2><span class="cnt" id="x_count"></span></div>
+          <div class="result ph" id="x_result" aria-live="polite"></div>
+          <div class="actions">
+            <button type="button" class="btn pri" id="x_copy">복사하기</button>
+          </div>
+          <p class="tip">진한 표시가 새로 보강된 부분이에요. 빠진 항목의 선택지를 고르면 여기에 더해져요.</p>
+          <h2 style="margin-top:18px;font-size:15px">AI에게 고치게 시키기</h2>
+          <p class="tip" style="margin-top:0">아래 요청문을 Gemini, ChatGPT, Claude 같은 AI 대화창에 붙여넣으면 AI가 대신 다듬어 줘요.</p>
+          <div class="result ph" id="x_meta" style="min-height:120px"></div>
+          <div class="actions"><button type="button" class="btn" id="x_metacopy">요청문 복사</button></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== ③ 용어 ===================== -->
+  <section class="pane" id="pane-lib" hidden>
+    <div class="libhead">
+      <input type="text" id="l_search" placeholder="용어 검색 (예: 클로즈업, 따라가기, 노을)">
+      <span class="hint" style="margin:0">‘고치기에 추가’를 누르면 예시 문구가 ② 탭 입력창에 들어가요.</span>
+    </div>
+    <div id="l_groups"></div>
+  </section>
+
+  <!-- ===================== ④ 예시 ===================== -->
+  <section class="pane" id="pane-ex" hidden>
+    <p class="hint" style="margin:0 0 12px">같은 아이디어도 쓰는 방식에 따라 결과가 크게 달라져요. ‘고치기에 불러오기’로 왼쪽 예시를 직접 진단해 보세요.</p>
+    <div id="e_list"></div>
+  </section>
+
+  <footer>
+    이 도구는 규칙에 따라 문장을 조합하고 키워드로 진단하는 방식이라 AI 서비스에 연결되지 않아요. 결과 품질은 사용하는 영상 AI에 따라 달라질 수 있어요.<br>
+    AI로 만든 영상을 유튜브 등에 올릴 때 공개 표시 여부, 음악·소재의 저작권은 각 서비스의 최신 정책을 직접 확인하세요.<br>
+    Gemini와 Google Vids는 Google의 서비스예요. 이 도구는 Google과 무관한 비공식 도구예요.
+  </footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var qsa = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+var val = function(id){ return ($(id).value || '').trim(); };
+var checked = function(name){ return qsa('input[name="'+name+'"]:checked').map(function(e){ return e.value; }); };
+var lines = function(s){ return s.split('\n').map(function(x){ return x.trim(); }).filter(Boolean); };
+var bullets = function(a){ return a.map(function(x){ return '- '+x; }); };
+var isEn = function(){ return $('lang').value === 'en'; };
+var cap = function(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; };
+
+/* ====================== 데이터 ====================== */
+var LIB = [
+ {g:'shot',id:'s_close',name:'크게 보여주기',term:'클로즈업',desc:'표정이나 작은 물건을 화면 가득 보여줘요. 감정과 디테일을 강조할 때 좋아요.',ko:'클로즈업 샷',en:'close-up shot'},
+ {g:'shot',id:'s_med',name:'적당히 보여주기',term:'미디엄 샷',desc:'상반신 정도로 인물과 행동을 함께 보여줘요. 가장 무난한 기본 구도예요.',ko:'미디엄 샷',en:'medium shot'},
+ {g:'shot',id:'s_wide',name:'전체 풍경 보여주기',term:'와이드 샷',desc:'장소 전체를 보여줘요. 배경과 분위기를 소개할 때 좋아요.',ko:'와이드 샷',en:'wide shot'},
+ {g:'shot',id:'s_aerial',name:'위에서 내려다보기',term:'항공·부감 샷',desc:'높은 곳에서 내려다봐요. 규모감이나 지도 같은 느낌을 줘요.',ko:'위에서 내려다보는 항공 시점',en:'aerial high-angle shot'},
+ {g:'shot',id:'s_low',name:'아래에서 올려다보기',term:'로우 앵글',desc:'아래에서 위로 올려다봐요. 웅장함이나 힘이 느껴져요.',ko:'아래에서 올려다보는 로우 앵글',en:'low-angle shot'},
+ {g:'cam',id:'c_static',name:'가만히 고정',term:'고정 카메라',desc:'카메라가 움직이지 않아 안정적이에요. 설명 영상에 잘 어울려요.',ko:'카메라는 고정',en:'static locked-off camera'},
+ {g:'cam',id:'c_push',name:'천천히 다가가기',term:'푸시인 · 줌인',desc:'대상에게 서서히 다가가며 시선을 집중시켜요.',ko:'천천히 다가가는 카메라',en:'slow push-in'},
+ {g:'cam',id:'c_pull',name:'천천히 멀어지기',term:'풀아웃',desc:'서서히 뒤로 물러나며 전체를 보여줘요. 마무리 장면에 좋아요.',ko:'천천히 멀어지는 카메라',en:'slow pull-out'},
+ {g:'cam',id:'c_pan',name:'좌우로 훑기',term:'패닝',desc:'카메라가 옆으로 돌며 공간을 훑어요. 풍경을 보여줄 때 좋아요.',ko:'좌우로 부드럽게 훑는 카메라',en:'smooth pan'},
+ {g:'cam',id:'c_track',name:'따라가기',term:'트래킹 샷',desc:'걷거나 움직이는 대상을 카메라가 뒤따라가요. 생동감이 생겨요.',ko:'대상을 따라가는 트래킹 샷',en:'tracking shot following the subject'},
+ {g:'cam',id:'c_hand',name:'손으로 든 듯 살짝 흔들림',term:'핸드헬드',desc:'현장에서 직접 찍은 듯한 느낌이에요. 다큐나 브이로그에 어울려요.',ko:'손으로 든 듯 약하게 흔들리는 카메라',en:'handheld camera with subtle natural shake'},
+ {g:'light',id:'l_nat',name:'부드러운 자연광',term:'내추럴 라이트',desc:'낮의 햇빛처럼 편안하고 자연스러운 빛이에요.',ko:'부드러운 자연광',en:'soft natural daylight'},
+ {g:'light',id:'l_gold',name:'따뜻한 노을빛',term:'골든아워',desc:'해 질 녘의 주황빛이에요. 감성적이고 따뜻한 분위기를 줘요.',ko:'따뜻한 노을빛(골든아워)',en:'warm golden hour light'},
+ {g:'light',id:'l_studio',name:'밝고 깨끗한 조명',term:'스튜디오 조명',desc:'그림자가 부드럽고 깔끔해요. 제품이나 설명 영상에 좋아요.',ko:'밝고 깨끗한 스튜디오 조명',en:'bright clean studio lighting'},
+ {g:'light',id:'l_lowkey',name:'어둡고 극적인 빛',term:'로우키',desc:'어두운 배경에 일부만 밝혀요. 긴장감과 깊이를 줘요.',ko:'어둡고 극적인 조명과 깊은 그림자',en:'dramatic low-key lighting with deep shadows'},
+ {g:'light',id:'l_back',name:'뒤에서 비추는 빛',term:'역광',desc:'대상 뒤에서 빛이 들어와 윤곽이 빛나거나 실루엣이 생겨요.',ko:'역광으로 윤곽이 빛나는 조명',en:'backlighting with a glowing rim'},
+ {g:'light',id:'l_neon',name:'네온 야경',term:'네온 라이트',desc:'밤거리의 형광 불빛 느낌이에요. 도시적이고 개성 있어요.',ko:'네온 불빛이 번지는 밤 조명',en:'neon night lighting'},
+ {g:'style',id:'y_real',name:'실사 영상',term:'포토리얼',desc:'실제로 촬영한 것처럼 보이는 영상이에요.',ko:'실사 영화 같은 영상 느낌',en:'photorealistic cinematic live-action look'},
+ {g:'style',id:'y_2d',name:'일러스트·2D 애니메이션',term:'플랫 일러스트',desc:'그림체의 부드러운 애니메이션이에요. 설명 영상과 가장 궁합이 좋아요.',ko:'깔끔한 2D 일러스트 애니메이션 느낌',en:'clean 2D illustrated animation style'},
+ {g:'style',id:'y_3d',name:'3D 그래픽',term:'3D 렌더',desc:'입체적인 캐릭터나 사물이 나오는 느낌이에요.',ko:'입체적인 3D 그래픽 느낌',en:'polished 3D rendered look'},
+ {g:'style',id:'y_water',name:'수채화·종이 질감',term:'크래프트 스타일',desc:'손으로 그린 듯한 따뜻한 질감이에요.',ko:'수채화와 종이 질감의 손그림 느낌',en:'watercolor and paper-texture hand-drawn look'},
+ {g:'pace',id:'p_slowmo',name:'아주 느리게',term:'슬로 모션',desc:'동작을 천천히 보여줘요. 감정이나 디테일을 강조해요.',ko:'슬로 모션',en:'slow motion'},
+ {g:'pace',id:'p_calm',name:'느리고 차분하게',term:'잔잔한 템포',desc:'여유 있는 흐름이에요. 설명과 감성 영상에 좋아요.',ko:'느리고 차분한 속도',en:'slow, calm pacing'},
+ {g:'pace',id:'p_lively',name:'빠르고 경쾌하게',term:'업템포',desc:'장면이 빠르게 바뀌어요. 홍보나 쇼츠에 어울려요.',ko:'빠르고 경쾌한 속도',en:'fast, upbeat pacing'},
+ {g:'pace',id:'p_time',name:'시간이 빠르게 흐르게',term:'타임랩스',desc:'긴 시간을 짧게 압축해 보여줘요. 해가 지거나 구름이 흐르는 장면에 좋아요.',ko:'타임랩스',en:'time-lapse'},
+ {g:'color',id:'k_pastel',name:'파스텔 톤',term:'',desc:'연하고 부드러운 색이에요. 친근하고 깔끔해요.',ko:'파스텔 톤',en:'soft pastel color palette'},
+ {g:'color',id:'k_warm',name:'따뜻한 톤',term:'',desc:'노랑·주황 기운의 포근한 색감이에요.',ko:'따뜻한 색감',en:'warm color grading'},
+ {g:'color',id:'k_muted',name:'차분한 저채도',term:'',desc:'채도를 낮춘 차분한 색이에요. 다큐나 영화 같은 인상을 줘요.',ko:'채도를 낮춘 차분한 색감',en:'muted, desaturated color grading'},
+ {g:'color',id:'k_vivid',name:'선명한 고채도',term:'',desc:'색이 또렷하고 쨍해요. 활기찬 홍보 영상에 좋아요.',ko:'선명하고 채도 높은 색감',en:'vivid, saturated colors'},
+ {g:'color',id:'k_bw',name:'흑백',term:'',desc:'색을 빼서 고전적이고 진중한 느낌을 줘요.',ko:'흑백 영상',en:'black and white'}
+];
+var BYID = {}; LIB.forEach(function(o){ BYID[o.id] = o; });
+var GROUPS = [
+ {g:'shot',title:'샷 크기',sub:'대상을 얼마나 가깝게 또는 멀리 보여줄지 정해요.',auto:'자동 (AI가 정함)'},
+ {g:'cam',title:'카메라 움직임',sub:'카메라가 어떻게 움직이는지 정해요.',auto:'자동 (AI가 정함)'},
+ {g:'light',title:'조명',sub:'빛의 종류가 분위기를 가장 크게 바꿔요.',auto:'자동 (AI가 정함)'},
+ {g:'style',title:'영상 종류',sub:'실사인지, 그림인지, 3D인지 정해요.',auto:'자동 (AI가 정함)'},
+ {g:'pace',title:'속도·리듬',sub:'장면이 흘러가는 템포예요.',auto:'자동 (AI가 정함)'},
+ {g:'color',title:'색감',sub:'전체 색의 인상을 정해요.',auto:'자동 (AI가 정함)'}
+];
+var TONES = [
+ {ko:'친근한',en:'friendly'},{ko:'전문적인',en:'professional'},{ko:'차분한',en:'calm'},{ko:'활기찬',en:'energetic'},
+ {ko:'유머러스한',en:'humorous'},{ko:'감성적인',en:'emotional'},{ko:'긴장감 있는',en:'tense'},{ko:'따뜻한',en:'warm'}
+];
+var SOUND = {
+ amb:{ko:'주변 소리와 효과음 중심',en:'ambient sound and natural sound effects'},
+ bgm:{ko:'잔잔한 배경음악',en:'soft background music'},
+ mute:{ko:'무음 (소리 없음)',en:'no sound'}
+};
+var PEOPLE = {
+ yes:{ko:'사람이 화면에 등장',en:'people appear on screen'},
+ no:{ko:'사람은 등장하지 않음',en:'no people on screen'},
+ back:{ko:'인물은 뒷모습이나 실루엣으로만 등장',en:'people appear only from behind or as silhouettes'}
+};
+var AVOID = {
+ noText:{ko:'화면 속 글자·자막 없음',en:'no on-screen text or subtitles'},
+ noLogo:{ko:'로고·상표·워터마크 없음',en:'no logos, brands or watermarks'},
+ noFace:{ko:'인물 얼굴 클로즈업 최소화',en:'avoid close-ups of human faces'}
+};
+var REAL = {ko:'실존 인물이나 유명인을 닮은 표현 없음',en:'no resemblance to real people or celebrities'};
+var PRESETS = [
+ {id:'doc',name:'다큐멘터리',desc:'있는 그대로, 차분하고 믿음직하게',v:{f_style:'y_real',f_shot:'s_med',f_cam:'c_hand',f_light:'l_nat',f_color:'k_muted',f_pace:'p_calm'},tones:['차분한']},
+ {id:'vlog',name:'감성 브이로그',desc:'따뜻하고 포근한 일상',v:{f_style:'y_real',f_shot:'s_close',f_cam:'c_hand',f_light:'l_gold',f_color:'k_warm',f_pace:'p_calm'},tones:['따뜻한','감성적인']},
+ {id:'ad',name:'제품 광고',desc:'깔끔하고 선명하게 돋보이게',v:{f_style:'y_real',f_shot:'s_close',f_cam:'c_push',f_light:'l_studio',f_color:'k_vivid',f_pace:'p_calm'},tones:['전문적인']},
+ {id:'edu',name:'교육 설명',desc:'밝고 친근한 일러스트',v:{f_style:'y_2d',f_shot:'s_med',f_cam:'c_static',f_light:'l_studio',f_color:'k_pastel',f_pace:'p_calm'},tones:['친근한','차분한']},
+ {id:'cine',name:'시네마틱 단편',desc:'영화처럼 깊고 진중하게',v:{f_style:'y_real',f_shot:'s_wide',f_cam:'c_push',f_light:'l_lowkey',f_color:'k_muted',f_pace:'p_calm'},tones:['긴장감 있는']},
+ {id:'shorts',name:'경쾌한 쇼츠',desc:'빠르고 선명한 세로 영상',v:{f_style:'y_real',f_shot:'s_med',f_cam:'c_track',f_light:'l_nat',f_color:'k_vivid',f_pace:'p_lively'},tones:['활기찬']}
+];
+var VAGUE = ['멋지게','멋진','멋있게','예쁘게','예쁜','이쁘게','고퀄리티','고퀄','퀄리티 높은','최고의','좋은 느낌','감각적인','힙한','분위기 있게','분위기 있는','느낌 있게','자연스럽게','잘 만들어','대충','amazing','beautiful','high quality','masterpiece','awesome','stunning','best quality','nice','cool'];
+var EXAMPLES = [
+ {title:'제품 광고 클립',before:'커피 광고 영상 멋지게 만들어줘',
+  after:'실사 영화 같은 영상 느낌. 클로즈업 샷: 갓 내린 커피가 흰 머그컵에 담기고 김이 천천히 피어오른다. 배경: 아침 햇살이 드는 깨끗한 주방 조리대. 천천히 다가가는 카메라. 조명은 부드러운 자연광. 색감·분위기: 따뜻한 색감. 속도: 느리고 차분한 속도. 길이 약 8초, 화면비 16:9. 피할 것: 화면 속 글자·자막 없음, 로고·상표·워터마크 없음.',
+  why:['‘멋지게’ 대신 조명·카메라·색감으로 풀어 썼어요.','누가 무엇을 하는지(커피, 담기고 김이 피어오름)를 구체적으로 썼어요.','길이·화면비와 피할 것을 넣어 결과가 흔들리지 않게 했어요.']},
+ {title:'감성 여행 클립',before:'여행 영상 감성적으로',
+  after:'실사 브이로그 느낌. 와이드 샷: 해 질 녘 바닷가 방파제를 걷는 여행자의 뒷모습. 대상을 따라가는 트래킹 샷. 조명은 따뜻한 노을빛(골든아워). 색감·분위기: 따뜻한 색감, 감성적인. 속도: 느리고 차분한 속도. 소리: 파도 소리 중심의 주변 소리. 길이 약 10초, 화면비 9:16.',
+  why:['‘감성적으로’를 노을빛·따뜻한 색감·느린 속도로 바꿨어요.','인물은 뒷모습으로 지정해 얼굴 왜곡 부담을 줄였어요.','세로 화면비를 지정해 쇼츠에 바로 쓸 수 있어요.']},
+ {title:'장면을 나누기',before:'남자가 집에서 나와서 버스를 타고 회사에 도착해서 회의를 한다',
+  after:'[공통 스타일] 깔끔한 2D 일러스트 애니메이션 느낌, 따뜻한 색감, 카메라는 고정, 길이 약 6초, 화면비 16:9\n\n클립 1: 미디엄 샷. 직장인 남자가 아침 햇살이 드는 현관문을 열고 나온다.\n클립 2: 미디엄 샷. 같은 남자가 붐비는 버스 안에서 손잡이를 잡고 창밖을 본다.\n클립 3: 미디엄 샷. 같은 남자가 회의실 테이블에 앉아 동료들과 이야기한다.',
+  why:['한 클립에 한 가지 행동만 담아 안정적으로 만들어요.','공통 스타일 문장을 모든 클립에 붙여 통일감을 유지해요.','‘같은 남자’처럼 인물을 이어서 써서 일관성을 챙겨요.']},
+ {title:'설명 영상 기획서',before:'AI 윤리를 설명하는 영상 만들어줘',
+  after:'대상: AI 기초 지식이 있는 대학원생 / 목적: 개념 설명 / 핵심 메시지: AI 윤리는 매일의 사용 습관에서 시작된다 / 길이 3분, 5~6장면 / 오프닝: 질문으로 시작 / 마무리: 핵심 요약 / 영상 종류: 깔끔한 2D 일러스트, 파스텔 톤 / 나레이션: ~해요체 / 출력: 장면별 표, 전체 나레이션 대본, 장면별 영상 생성 프롬프트 / 제약: 화면 속 글자 없음, 불확실한 사례는 [확인 필요] 표시',
+  why:['누구에게, 왜, 무엇을 남길지 먼저 정했어요.','장면 수·오프닝·마무리를 정해 영상의 뼈대를 만들었어요.','받고 싶은 결과물 형식을 지정했어요.']}
+];
+
+/* ====================== 공통 도우미 ====================== */
+function phrase(id){ var o = BYID[id]; if(!o) return ''; return isEn() ? o.en : o.ko; }
+function toneText(ko){ if(!isEn()) return ko; var t = TONES.filter(function(x){ return x.ko===ko; })[0]; return t ? t.en : ko; }
+function lvl(){ return document.querySelector('input[name="lvl"]:checked').value; }
+function kind(){ return document.querySelector('input[name="kind"]:checked').value; }
+function flash(btn, msg){
+  var old = btn.getAttribute('data-label') || btn.textContent;
+  btn.setAttribute('data-label', old);
+  btn.textContent = msg;
+  setTimeout(function(){ btn.textContent = old; }, 1500);
+}
+function legacyCopy(text){
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch(e){}
+  ta.parentNode.removeChild(ta);
+  return ok;
+}
+function copyText(text, btn, okMsg){
+  if(!text) return;
+  var done = function(ok){ flash(btn, ok ? (okMsg || '복사됨 ✓') : '복사 실패 — 직접 선택해 주세요'); };
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(legacyCopy(text)); });
+  } else { done(legacyCopy(text)); }
+}
+function fillSelect(id, group, autoLabel){
+  var sel = $(id); sel.innerHTML = '';
+  var a = document.createElement('option'); a.value = ''; a.textContent = autoLabel; sel.appendChild(a);
+  LIB.filter(function(o){ return o.g === group; }).forEach(function(o){
+    var op = document.createElement('option'); op.value = o.id;
+    op.textContent = o.name + (o.term ? ' · ' + o.term : '');
+    sel.appendChild(op);
+  });
+}
+function setMeter(el, items){
+  var shown = items.filter(function(x){ return !(x.adv && lvl()==='easy' && !x.ok); });
+  var done = shown.filter(function(x){ return x.ok; }).length;
+  el.hidden = false; el.innerHTML = '';
+  var t = document.createElement('span'); t.className = 'm'; t.textContent = '완성도 ' + done + '/' + shown.length;
+  el.appendChild(t);
+  shown.forEach(function(x){
+    var s = document.createElement('span'); s.className = 'm' + (x.ok ? ' ok' : '');
+    s.textContent = (x.ok ? '✓ ' : '') + x.label; el.appendChild(s);
+  });
+}
+
+/* ====================== ① 새로 만들기 ====================== */
+function negList(){
+  var en = isEn(), out = [];
+  ['noText','noLogo','noFace'].forEach(function(k){ if($(k).checked) out.push(en ? AVOID[k].en : AVOID[k].ko); });
+  out.push(en ? REAL.en : REAL.ko);
+  lines(val('avoid')).forEach(function(x){ out.push(x); });
+  return out;
+}
+function moodText(){
+  var parts = [phrase($('f_color').value)];
+  checked('tone').forEach(function(t){ parts.push(toneText(t)); });
+  var v = val('f_vnote'); if(v) parts.push(v);
+  return parts.filter(Boolean).join(', ');
+}
+function buildClip(){
+  var en = isEn();
+  var subj = val('c_subject'), act = val('c_action'), set = val('c_setting');
+  var style = phrase($('f_style').value), shot = phrase($('f_shot').value), cam = phrase($('f_cam').value);
+  var light = phrase($('f_light').value), pace = phrase($('f_pace').value), mood = moodText();
+  var ppl = $('c_people').value, snd = $('c_sound').value;
+  var dur = $('dur').value, asp = $('aspect').value;
+  var negs = negList();
+  var pplT = ppl ? (en ? PEOPLE[ppl].en : PEOPLE[ppl].ko) : '';
+  var sndT = snd ? (en ? SOUND[snd].en : SOUND[snd].ko) : '';
+  var out = [];
+  var form =document.querySelector('input[name="outform"]:checked').value;
+  if(form === 'list'){
+    var L = en
+      ? ['Style','Shot','Subject','Action','Setting','Camera','Lighting','Color and mood','Pace','People','Sound','Duration and aspect','Avoid']
+      : ['영상 느낌','샷','주인공·대상','행동','배경','카메라','조명','색감·분위기','속도','인물','소리','길이·화면비','피할 것'];
+    var V = [style, shot, subj, act, set, cam, light, mood, pace, pplT, sndT,
+      en ? (dur + ' seconds, ' + asp) : (dur + '초, ' + asp), negs.join(', ')];
+    for(var i=0;i<L.length;i++){ if(V[i]) out.push(L[i] + ': ' + V[i]); }
+    var text = out.join('\n');
+  } else {
+    if(en){
+      if(style) out.push(cap(style) + '.');
+      var core = [subj, act].filter(Boolean).join(', ');
+      if(shot || core) out.push((shot && core ? cap(shot) + ' of ' + core : (shot ? cap(shot) : cap(core))) + '.');
+      if(set) out.push('Setting: ' + set + '.');
+      if(cam) out.push(cap(cam) + '.');
+      if(light) out.push('Lighting: ' + light + '.');
+      if(mood) out.push('Color and mood: ' + mood + '.');
+      if(pace) out.push('Pace: ' + pace + '.');
+      if(pplT) out.push(cap(pplT) + '.');
+      if(sndT) out.push('Sound: ' + sndT + '.');
+      out.push('Duration: ' + dur + ' seconds, aspect ratio ' + asp + '.');
+      out.push('Avoid: ' + negs.join(', ') + '.');
+    } else {
+      if(style) out.push(style + '.');
+      var core2 = [subj, act].filter(Boolean).join(', ');
+      if(shot || core2) out.push([shot, core2].filter(Boolean).join(': ') + '.');
+      if(set) out.push('배경: ' + set + '.');
+      if(cam) out.push(cam + '.');
+      if(light) out.push('조명: ' + light + '.');
+      if(mood) out.push('색감·분위기: ' + mood + '.');
+      if(pace) out.push('속도: ' + pace + '.');
+      if(pplT) out.push(pplT + '.');
+      if(sndT) out.push('소리: ' + sndT + '.');
+      out.push('길이 약 ' + dur + '초, 화면비 ' + asp + '.');
+      out.push('피할 것: ' + negs.join(', ') + '.');
+    }
+    var text = out.join(' ');
+  }
+  var meter = [
+    {label:'대상',ok:!!subj},{label:'행동',ok:!!act},{label:'배경',ok:!!set},
+    {label:'샷',ok:!!shot,adv:true},{label:'카메라',ok:!!cam,adv:true},{label:'조명',ok:!!light,adv:true},
+    {label:'영상 종류',ok:!!style},{label:'색감·분위기',ok:!!mood},{label:'길이·형식',ok:true}
+  ];
+  var miss = []; if(!subj) miss.push('주인공·대상'); if(!act) miss.push('행동');
+  return {text:text, empty:(!subj && !act && !set), meter:meter, warn:(!(!subj && !act && !set) && miss.length) ? '필수 항목이 비어 있어요: ' + miss.join(', ') : ''};
+}
+function buildPlan(){
+  var tool = $('tool').value, en = isEn();
+  var topic = val('p_topic'), aud = val('p_aud'), msg = val('p_msg'), purpose = $('p_purpose').value;
+  var lenKey = $('p_len').value, lenTxt = $('p_len').selectedOptions[0].text, min = parseFloat(lenKey);
+  var asp = $('aspect').value;
+  var SC = {'0.5':'2~3개','1':'3~4개','2':'4~5개','3':'5~6개','5':'7~8개','10':'10~12개'};
+  var manual = document.querySelector('input[name="sceneMode"]:checked').value === 'manual';
+  var scenes = qsa('#scenes .scene').map(function(s){
+    function g(k){ return s.querySelector('[data-k="'+k+'"]').value.trim(); }
+    return {screen:g('screen'), narration:g('narration'), caption:g('caption'), sec:g('sec')};
+  }).filter(function(s){ return s.screen || s.narration || s.caption; });
+  var nar = $('p_nar').value, noNar = nar.indexOf('나레이션 없이') === 0;
+  var hook = $('p_hook').value, end = $('p_end').value;
+  var must = lines(val('p_must')), fmts = checked('fmt'), flow = $('p_flow').value;
+  var common = [phrase($('f_style').value), moodText(), phrase($('f_light').value), phrase($('f_cam').value), phrase($('f_shot').value), phrase($('f_pace').value)].filter(Boolean);
+  var L = [];
+  L.push(tool === 'gemini'
+    ? '너는 유튜브 설명 영상을 전문으로 기획하는 영상 PD야. 아래 기획서를 바탕으로, Google Vids에서 바로 제작할 수 있는 영상 구성안을 작성해줘.'
+    : '너는 영상 기획 전문가야. 아래 기획서를 바탕으로, AI 영상 도구로 바로 제작할 수 있는 영상 구성안을 작성해줘.', '');
+  L.push('## 1. 주제·대상·목적', '- 주제: ' + (topic || '(미입력)'), '- 시청 대상: ' + (aud || '(미입력)'), '- 영상 목적: ' + purpose, '');
+  L.push('## 2. 핵심 메시지', msg || '(미입력)', '→ 모든 장면이 이 한 문장을 향하도록 구성해줘.', '');
+  L.push('## 3. 길이·형식', '- 영상 길이: 약 ' + lenTxt, '- 화면비: ' + asp);
+  if(!noNar) L.push('- 나레이션 분량: 총 ' + Math.round(min*300).toLocaleString() + '자 안팎 (분당 약 300자 기준)');
+  L.push('');
+  L.push('## 4. 장면 구성');
+  L.push('- 오프닝(첫 5초): ' + hook, '- 마무리: ' + end);
+  if(!manual || !scenes.length){
+    L.push('- 장면 수: ' + SC[lenKey] + ' (길이에 맞게 네가 구성)', '- 흐름: 도입(관심 끌기) → 전개(핵심 설명) → 마무리(요약·다음 행동)', '- 한 장면에는 한 가지 메시지만 담을 것');
+  } else {
+    L.push('아래 장면 순서와 내용을 그대로 따르되, 비어 있는 항목은 네가 자연스럽게 채워줘. 장면을 추가하거나 순서를 바꾸고 싶으면 먼저 이유와 함께 제안해줘.', '');
+    scenes.forEach(function(s,i){
+      L.push('### 장면 ' + (i+1));
+      L.push('- 화면: ' + (s.screen || '(AI가 제안)'));
+      if(!noNar) L.push('- 나레이션: ' + (s.narration || '(AI가 작성)'));
+      L.push('- 자막: ' + (s.caption || '(AI가 작성)'));
+      if(s.sec) L.push('- 길이: 약 ' + s.sec + '초');
+      if(i < scenes.length - 1) L.push('');
+    });
+  }
+  L.push('');
+  L.push('## 5. 스타일·톤');
+  if(common.length){
+    L.push('- 공통 스타일: ' + common.join(', '));
+    L.push('  (이 공통 스타일 문장은 모든 장면의 영상 생성 프롬프트 앞에 똑같이 붙여서 통일감을 유지할 것)');
+  }
+  L.push('- 나레이션 말투: ' + nar);
+  if(val('p_voice')) L.push('- 목소리: ' + val('p_voice'));
+  if(val('p_sub')) L.push('- 자막 규칙: ' + val('p_sub'));
+  L.push('- 배경음악: ' + $('p_bgm').value, '');
+  L.push('## 6. 제약');
+  if(must.length){ L.push('꼭 포함할 것:'); L.push.apply(L, bullets(must)); }
+  var negs = negList();
+  L.push('피할 것:'); L.push.apply(L, bullets(negs));
+  if($('p_fact').checked) L.push('공통 규칙:', '- 사실 여부가 불확실한 수치·사례·인용은 지어내지 말고 [확인 필요]로 표시할 것');
+  L.push('');
+  L.push('## 7. 출력 형식');
+  L.push(flow === 'outline' ? '- 먼저 장면 개요(장면 번호·제목·한 줄 요약)만 보여줘. 내가 확인하면 그다음에 상세 내용을 작성해줘.'
+       : flow === 'script' ? '- 먼저 나레이션 대본만 작성해서 보여줘. 내가 확정하면 그다음에 장면 구성과 영상 생성 프롬프트를 작성해줘.'
+       : '- 아래 항목을 한 번에 모두 작성해줘.');
+  fmts.forEach(function(f){
+    if(f === 'clip') L.push('- 장면별 영상 생성 프롬프트 (클립 1개당 1개, 주인공+행동+배경+카메라+조명+스타일 순서, 공통 스타일 문장을 앞에 포함' + (en ? ', 영어로 작성' : '') + ')');
+    else L.push('- ' + f);
+  });
+  L.push('- 설명은 짧게, 결과물 위주로 정리해줘.');
+  var empty = !topic && !aud && !msg;
+  var miss = []; if(!topic) miss.push('주제'); if(!aud) miss.push('시청 대상'); if(!msg) miss.push('핵심 메시지');
+  var meter = [
+    {label:'대상·목적',ok:!!(topic && aud)},{label:'핵심 메시지',ok:!!msg},{label:'길이·형식',ok:true},
+    {label:'장면 구성',ok: manual ? scenes.length > 0 : true},
+    {label:'영상 느낌',ok: common.length > 0},
+    {label:'제약',ok:true},{label:'출력 형식',ok:fmts.length > 0}
+  ];
+  return {text:L.join('\n'), empty:empty, meter:meter, warn:(!empty && miss.length) ? '필수 항목이 비어 있어요: ' + miss.join(', ') : ''};
+}
+function renderMake(){
+  var k = kind();
+  $('pane-make').setAttribute('data-kind', k);
+  var o = k === 'clip' ? buildClip() : buildPlan();
+  var res = $('m_result');
+  if(o.empty){
+    res.className = 'result ph';
+    res.textContent = k === 'clip'
+      ? '왼쪽에서 ‘누가 나오나요’와 ‘무엇을 하나요’를 채우면 프롬프트가 여기에 만들어져요.\n\n처음이라면 느낌 하나를 고르고 ‘예시 불러오기’를 눌러 보세요.'
+      : '왼쪽의 필수 3칸(주제·시청 대상·핵심 메시지)을 채우면 기획서 프롬프트가 여기에 만들어져요.';
+    $('m_count').textContent = '';
+    $('m_meter').hidden = true;
+  } else {
+    res.className = 'result';
+    res.textContent = o.text;
+    $('m_count').textContent = o.text.length.toLocaleString() + '자';
+    setMeter($('m_meter'), o.meter);
+  }
+  $('m_copy').disabled = $('m_dl').disabled = o.empty;
+  $('m_warn').hidden = !o.warn; $('m_warn').textContent = o.warn;
+  var tips = [];
+  if(k === 'clip') tips.push('결과가 어긋나면 ‘② 내 프롬프트 고치기’에서 한 부분씩 고쳐 보세요.');
+  else tips.push('이 프롬프트를 AI 대화창에 붙여넣으면 구성안과 장면별 프롬프트를 받을 수 있어요.');
+  if($('tool').value === 'gemini') tips.push('Google Vids에서는 화면 속 글자를 영상에 넣기보다 자막·텍스트 기능으로 따로 넣고, 장면을 짧게 나누는 방식을 권해요.');
+  if(isEn()) tips.push('직접 입력한 문장(주인공·행동·배경 등)은 입력한 언어 그대로 들어가요. 영어 출력이 목적이면 영어로 입력하세요.');
+  $('m_tip').textContent = tips.join(' ');
+}
+
+/* 프리셋 */
+function applyPreset(p){
+  Object.keys(p.v).forEach(function(id){ $(id).value = p.v[id]; });
+  qsa('input[name="tone"]').forEach(function(c){ c.checked = p.tones.indexOf(c.value) > -1; });
+  qsa('.pbtn').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-id') === p.id); });
+  renderMake();
+}
+function clearPresetMark(){ qsa('.pbtn').forEach(function(b){ b.classList.remove('on'); }); }
+
+/* 장면 카드 */
+function renumber(){ qsa('#scenes .scene').forEach(function(el,i){ el.querySelector('.no').textContent = i+1; }); }
+function addScene(d){
+  d = d || {};
+  var el = document.createElement('div'); el.className = 'scene';
+  el.innerHTML =
+    '<div class="scene-h"><b>장면 <span class="no"></span></b><button type="button" class="btn sm del">삭제</button></div>'+
+    '<label>화면 (무엇이 보이나)<textarea rows="2" data-k="screen" placeholder="예: 세 개의 아이콘이 차례로 나타난다"></textarea></label>'+
+    '<label>나레이션<textarea rows="2" data-k="narration" placeholder="예: AI 윤리의 핵심은 세 가지예요."></textarea></label>'+
+    '<label>자막<input type="text" data-k="caption" placeholder="예: 투명성 · 공정성 · 책임성"></label>'+
+    '<label class="adv">길이(초)<input type="text" data-k="sec" placeholder="예: 8"></label>';
+  ['screen','narration','caption','sec'].forEach(function(k){ el.querySelector('[data-k="'+k+'"]').value = d[k] || ''; });
+  el.querySelector('.del').addEventListener('click', function(){ el.parentNode.removeChild(el); renumber(); renderMake(); });
+  $('scenes').appendChild(el); renumber();
+}
+function syncScenes(){
+  var manual = document.querySelector('input[name="sceneMode"]:checked').value === 'manual';
+  $('sceneBox').hidden = !manual;
+  if(manual && !$('scenes').children.length){ addScene(); addScene(); addScene(); }
+}
+
+/* 예시·초기화 */
+function setTones(list){ qsa('input[name="tone"]').forEach(function(c){ c.checked = list.indexOf(c.value) > -1; }); }
+function loadExample(){
+  if(kind() === 'clip'){
+    var p = PRESETS.filter(function(x){ return x.id === 'cine'; })[0];
+    applyPreset(p);
+    $('c_subject').value = '우산을 든 여성';
+    $('c_action').value = '비 내리는 골목길을 천천히 걸어간다';
+    $('c_setting').value = '한적한 서울 골목, 비 오는 저녁, 젖은 바닥에 가로등 불빛이 반사된다';
+    $('dur').value = '8'; $('aspect').value = '16:9';
+  } else {
+    applyPreset(PRESETS.filter(function(x){ return x.id === 'edu'; })[0]);
+    $('p_topic').value = '생성형 AI 시대의 AI 윤리 3원칙';
+    $('p_aud').value = 'AI 기초 지식이 있는 대학원생';
+    $('p_msg').value = 'AI 윤리는 거창한 선언이 아니라 매일의 사용 습관에서 시작된다';
+    $('p_hook').value = '질문으로 시작'; $('p_len').value = '3';
+    $('p_must').value = '투명성·공정성·책임성 세 가지를 모두 다룰 것';
+  }
+  renderMake();
+}
+function resetMake(){
+  $('makeForm').reset();
+  $('scenes').innerHTML = '';
+  clearPresetMark(); syncScenes(); renderMake();
+}
+
+/* ====================== ② 고치기 ====================== */
+var CHECKS = [
+ {id:'subject',label:'주인공·대상',type:'text',ph:'예: 우산을 든 여성',pre:['주인공·대상','Subject'],
+  re:/남자|여자|여성|남성|사람|인물|아이|소녀|소년|학생|선생|노인|할머니|할아버지|고양이|강아지|새|꽃|나무|자동차|로봇|제품|커피|병|컵|건물|캐릭터|man|woman|person|people|child|girl|boy|cat|dog|bird|flower|tree|car|robot|product|coffee|bottle|cup|building|character/i},
+ {id:'action',label:'행동',type:'text',ph:'예: 비 내리는 골목을 천천히 걸어간다',pre:['행동','Action'],
+  re:/걷|뛰|달리|앉|웃|울|말하|이야기|바라보|돌아|움직|날아|흐르|떨어|피어|열리|춤|마시|먹|던지|잡|들고|켜|그리|만들|다가|걸어|walk|run|sit|stand|smile|look|turn|move|fly|flow|fall|open|dance|hold|drink|eat|pour|rise|float/i},
+ {id:'setting',label:'배경',type:'text',ph:'예: 한적한 서울 골목, 비 오는 저녁',pre:['배경','Setting'],
+  re:/에서|배경|거리|골목|방|실내|야외|숲|바다|산|도시|카페|학교|사무실|집|공원|하늘|우주|사막|주방|in a|at the|inside|outside|street|room|forest|beach|city|office|kitchen|park|background|setting/i},
+ {id:'shot',label:'샷 크기',type:'group',g:'shot',pre:['샷','Shot'],
+  re:/클로즈업|근접|미디엄|와이드|광각|전신|상반신|풀샷|부감|항공|로우 ?앵글|close-?up|medium shot|wide shot|aerial|full shot|low-?angle|high-?angle/i},
+ {id:'cam',label:'카메라 움직임',type:'group',g:'cam',pre:['카메라','Camera'],
+  re:/줌|패닝|틸트|트래킹|따라가|고정|핸드헬드|돌리|크레인|드론|다가가|멀어지|push-?in|pull-?out|pan|tilt|tracking|handheld|dolly|crane|static|orbit/i},
+ {id:'light',label:'조명',type:'group',g:'light',pre:['조명','Lighting'],
+  re:/조명|빛|햇빛|햇살|자연광|노을|골든|역광|그림자|네온|촛불|light|lighting|sunlight|golden hour|backlit|shadow|neon/i},
+ {id:'style',label:'영상 종류',type:'group',g:'style',pre:['영상 느낌','Style'],
+  re:/실사|애니메이션|일러스트|3d|수채화|만화|다큐|시네마틱|영화|필름|photorealistic|cinematic|animation|illustration|documentary|film|anime|live-?action/i},
+ {id:'color',label:'색감·분위기',type:'group',g:'color',pre:['색감·분위기','Color and mood'],
+  re:/색|톤|파스텔|따뜻|차가|차분|몽환|선명|흑백|무드|분위기|palette|tone|mood|warm|cool|pastel|vibrant|muted|color/i},
+ {id:'pace',label:'속도·리듬',type:'group',g:'pace',pre:['속도','Pace'],
+  re:/천천히|느리|빠르|경쾌|잔잔|슬로|타임랩스|slow|fast|time-?lapse|slow-?motion|steady|upbeat/i},
+ {id:'format',label:'길이·화면비',type:'format',pre:['길이·화면비','Duration and aspect'],
+  re:/\d+\s*(초|분|s|sec|seconds|second)|16:9|9:16|1:1|세로|가로|vertical|horizontal/i},
+ {id:'sound',label:'소리',type:'sound',pre:['소리','Sound'],
+  re:/소리|음악|배경음|효과음|나레이션|음성|대사|sound|music|audio|narration|voice|sfx|silent/i},
+ {id:'avoid',label:'피할 것',type:'avoid',pre:['피할 것','Avoid'],
+  re:/없이|금지|넣지|피하|제외|말 것|no |without|avoid|don't|do not/i}
+];
+var overrides = {}, fix = {};
+function present(c, text){
+  if(overrides.hasOwnProperty(c.id)) return overrides[c.id];
+  return c.re.test(text);
+}
+function findVague(text){
+  var low = text.toLowerCase();
+  return VAGUE.filter(function(w){ return low.indexOf(w.toLowerCase()) > -1; });
+}
+function multiScene(text){
+  var m = text.match(/그리고|그다음|그 다음|이후|그러고|하고 나서|한 뒤|한 후|도착해서|해서 |then|after that|next|→|->/gi);
+  return (m ? m.length : 0) >= 2;
+}
+function fixValue(c){
+  var v = fix[c.id], en = isEn();
+  if(c.type === 'text') return v ? v : '';
+  if(c.type === 'group') return v ? phrase(v) : '';
+  if(c.type === 'sound') return v ? (en ? SOUND[v].en : SOUND[v].ko) : '';
+  if(c.type === 'format') return v && (v.dur || v.asp) ? (en ? ((v.dur||'8') + ' seconds, ' + (v.asp||'16:9')) : ((v.dur||'8') + '초, ' + (v.asp||'16:9'))) : '';
+  if(c.type === 'avoid'){
+    if(!v) return '';
+    var a = []; Object.keys(AVOID).forEach(function(k){ if(v[k]) a.push(en ? AVOID[k].en : AVOID[k].ko); });
+    return a.join(', ');
+  }
+  return '';
+}
+function additions(text){
+  var en = isEn(), out = [];
+  CHECKS.forEach(function(c){
+    if(present(c, text)) return;
+    var v = fixValue(c);
+    if(v) out.push((en ? c.pre[1] : c.pre[0]) + ': ' + v);
+  });
+  return out;
+}
+function mkSelect(items, cur, onch){
+  var s = document.createElement('select');
+  items.forEach(function(it){
+    var o = document.createElement('option'); o.value = it[0]; o.textContent = it[1]; if(it[0] === cur) o.selected = true; s.appendChild(o);
+  });
+  s.addEventListener('change', function(){ onch(s.value); });
+  return s;
+}
+function buildFixControl(c){
+  var box = document.createElement('div'); box.className = 'fix';
+  if(c.type === 'text'){
+    var inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = c.ph; inp.value = fix[c.id] || '';
+    inp.addEventListener('input', function(){ fix[c.id] = inp.value.trim(); renderFixResult(); });
+    box.appendChild(inp);
+  } else if(c.type === 'group'){
+    var items = [['','선택 안 함']].concat(LIB.filter(function(o){ return o.g === c.g; }).map(function(o){ return [o.id, o.name + (o.term ? ' · ' + o.term : '')]; }));
+    box.appendChild(mkSelect(items, fix[c.id] || '', function(v){ fix[c.id] = v; renderFixResult(); }));
+  } else if(c.type === 'sound'){
+    box.appendChild(mkSelect([['','선택 안 함'],['amb','주변 소리·효과음 중심'],['bgm','잔잔한 배경음악'],['mute','무음']], fix[c.id] || '', function(v){ fix[c.id] = v; renderFixResult(); }));
+  } else if(c.type === 'format'){
+    var cur = fix[c.id] || {dur:'', asp:''};
+    var wrap = document.createElement('div'); wrap.className = 'minis';
+    wrap.appendChild(mkSelect([['','길이 선택 안 함'],['4','4초'],['6','6초'],['8','8초'],['10','10초'],['15','15초']], cur.dur, function(v){ cur.dur = v; fix[c.id] = cur; renderFixResult(); }));
+    wrap.appendChild(mkSelect([['','화면비 선택 안 함'],['16:9','16:9'],['9:16','9:16'],['1:1','1:1']], cur.asp, function(v){ cur.asp = v; fix[c.id] = cur; renderFixResult(); }));
+    wrap.querySelectorAll('select').forEach(function(s){ s.style.width = 'auto'; });
+    box.appendChild(wrap);
+  } else if(c.type === 'avoid'){
+    var curA = fix[c.id] || {}; var w2 = document.createElement('div'); w2.className = 'minis';
+    Object.keys(AVOID).forEach(function(k){
+      var lab = document.createElement('label'); var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!curA[k];
+      cb.addEventListener('change', function(){ curA[k] = cb.checked; fix[c.id] = curA; renderFixResult(); });
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(AVOID[k].ko)); w2.appendChild(lab);
+    });
+    box.appendChild(w2);
+  }
+  return box;
+}
+function renderDiag(){
+  var text = $('x_input').value.trim();
+  var box = $('x_diag'); box.innerHTML = '';
+  var vag = $('x_vague'); vag.innerHTML = '';
+  var fl = $('x_flags');
+  if(!text){
+    box.textContent = '위 입력창에 프롬프트를 붙여넣으면 진단해 드려요. ‘④ 전후 예시’에서 불러와 볼 수도 있어요.';
+    $('x_score').textContent = ''; fl.hidden = true;
+    renderFixResult(); return;
+  }
+  var has = 0;
+  CHECKS.forEach(function(c){
+    var ok = present(c, text); if(ok) has++;
+    var row = document.createElement('div'); row.className = 'drow';
+    var h = document.createElement('div'); h.className = 'drow-h';
+    var b = document.createElement('b'); b.textContent = c.label;
+    var st = document.createElement('button'); st.type = 'button'; st.className = 'state' + (ok ? ' has' : '');
+    st.textContent = ok ? '있음 ✓' : '없음'; st.title = '눌러서 바꾸기';
+    st.addEventListener('click', function(){ overrides[c.id] = !ok; renderDiag(); });
+    h.appendChild(b); h.appendChild(st); row.appendChild(h);
+    if(!ok) row.appendChild(buildFixControl(c));
+    box.appendChild(row);
+  });
+  $('x_score').textContent = '현재 ' + has + '/' + CHECKS.length;
+  var vagueFound = findVague(text);
+  if(vagueFound.length){
+    var p = document.createElement('div'); p.className = 'hint'; p.style.marginBottom = '4px';
+    p.textContent = '모호한 표현이 있어요. 구체적인 시각 지시가 아니라 AI가 마음대로 해석하는 경우가 많아요. 예: ‘멋지게’ → ‘노을빛 조명, 천천히 다가가는 카메라’';
+    vag.appendChild(p);
+    vagueFound.forEach(function(w){ var s = document.createElement('span'); s.textContent = w; vag.appendChild(s); });
+  }
+  var warns = [];
+  if(multiScene(text)) warns.push('한 클립에 장면이 여러 개로 보여요. 장면을 나눠 클립마다 따로 만들면 더 안정적이에요.');
+  if(text.length < 20) warns.push('프롬프트가 아주 짧아요. 대상·행동·배경부터 채워 보세요.');
+  if(text.length > 400) warns.push('프롬프트가 길어요. 길수록 일부 지시가 반영되지 않을 수 있으니 핵심만 남겨 보세요.');
+  fl.hidden = !warns.length; fl.textContent = warns.join(' ');
+  renderFixResult();
+}
+function metaPrompt(text){
+  var missing = CHECKS.filter(function(c){ return !present(c, text); }).map(function(c){ return c.label; });
+  var vague = findVague(text);
+  var L = ['너는 AI 영상 생성 프롬프트 전문가야. 아래 ‘내 프롬프트’를 영상 AI가 의도대로 만들 수 있게 개선해줘.', '', '## 내 프롬프트', text, '', '## 개선 규칙', '- 내 의도(주제·분위기)는 바꾸지 말 것'];
+  if(missing.length) L.push('- 빠진 요소를 자연스럽게 채울 것: ' + missing.join(', '));
+  if(vague.length) L.push('- 모호한 표현(' + vague.join(', ') + ')은 조명·카메라·색감 같은 구체적인 시각 묘사로 바꿀 것');
+  L.push('- 한 클립에는 한 장면·한 가지 행동만 담을 것. 장면이 여러 개면 장면별로 나눠서 각각 따로 써줘');
+  L.push('- 화면 속 글자, 로고, 실존 인물을 닮은 표현은 넣지 말 것');
+  L.push('- 개선된 프롬프트는 ' + (isEn() ? '영어' : '한국어') + '로 작성할 것', '', '## 출력 형식', '- 개선된 프롬프트: 그대로 복사해 쓸 수 있게 한 덩어리로', '- 바꾼 점: 3줄 이내 요약', '- 분위기를 달리한 변형 2가지');
+  return L.join('\n');
+}
+var lastImproved = '';
+function renderFixResult(){
+  var text = $('x_input').value.trim();
+  var res = $('x_result'), meta = $('x_meta');
+  if(!text){
+    res.className = 'result ph'; res.textContent = '프롬프트를 붙여넣으면 개선본이 여기에 만들어져요.';
+    meta.className = 'result ph'; meta.textContent = '프롬프트를 붙여넣으면 AI에게 보낼 요청문이 만들어져요.';
+    $('x_count').textContent = ''; $('x_copy').disabled = $('x_metacopy').disabled = true; lastImproved = ''; return;
+  }
+  var add = additions(text);
+  res.className = 'result'; res.innerHTML = '';
+  res.appendChild(document.createTextNode(text));
+  if(add.length){
+    res.appendChild(document.createTextNode('\n'));
+    add.forEach(function(a, i){
+      var m = document.createElement('mark'); m.textContent = a; res.appendChild(m);
+      if(i < add.length - 1) res.appendChild(document.createTextNode('\n'));
+    });
+  }
+  lastImproved = text + (add.length ? '\n' + add.join('\n') : '');
+  $('x_count').textContent = lastImproved.length.toLocaleString() + '자' + (add.length ? ' · 보강 ' + add.length + '개' : '');
+  meta.className = 'result'; meta.style.minHeight = '120px'; meta.textContent = metaPrompt(text);
+  $('x_copy').disabled = $('x_metacopy').disabled = false;
+}
+
+/* ====================== ③ 용어 / ④ 예시 ====================== */
+function renderLib(){
+  var q = ($('l_search').value || '').trim().toLowerCase();
+  var box = $('l_groups'); box.innerHTML = '';
+  GROUPS.forEach(function(gr){
+    var items = LIB.filter(function(o){
+      if(o.g !== gr.g) return false;
+      if(!q) return true;
+      return (o.name + o.term + o.desc + o.ko + o.en).toLowerCase().indexOf(q) > -1;
+    });
+    if(!items.length) return;
+    var sec = document.createElement('div'); sec.className = 'group';
+    var h = document.createElement('h3'); h.textContent = gr.title;
+    var p = document.createElement('p'); p.textContent = gr.sub;
+    var cards = document.createElement('div'); cards.className = 'cards';
+    items.forEach(function(o){
+      var c = document.createElement('div'); c.className = 'lcard';
+      var h4 = document.createElement('h4'); h4.textContent = o.name;
+      if(o.term){ var bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = o.term; h4.appendChild(bd); }
+      var d = document.createElement('p'); d.textContent = o.desc;
+      var ph = document.createElement('div'); ph.className = 'ph2';
+      ph.textContent = o.ko + '  /  ' + o.en;
+      var act = document.createElement('div'); act.className = 'actions';
+      var b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'btn sm'; b1.textContent = '문구 복사';
+      b1.addEventListener('click', function(){ copyText(isEn() ? o.en : o.ko, b1); });
+      var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'btn sm'; b2.textContent = '고치기에 추가';
+      b2.addEventListener('click', function(){
+        var cur = $('x_input').value.replace(/\s+$/, '');
+        $('x_input').value = (cur ? cur + '\n' : '') + (isEn() ? o.en : o.ko);
+        showTab('fix'); renderDiag();
+      });
+      act.appendChild(b1); act.appendChild(b2);
+      c.appendChild(h4); c.appendChild(d); c.appendChild(ph); c.appendChild(act); cards.appendChild(c);
+    });
+    sec.appendChild(h); sec.appendChild(p); sec.appendChild(cards); box.appendChild(sec);
+  });
+  if(!box.children.length) box.textContent = '검색 결과가 없어요.';
+}
+function renderEx(){
+  var box = $('e_list'); box.innerHTML = '';
+  EXAMPLES.forEach(function(e){
+    var pair = document.createElement('div'); pair.className = 'pair';
+    var h = document.createElement('h3'); h.textContent = e.title;
+    var cmp = document.createElement('div'); cmp.className = 'cmp';
+    function side(cls, title, txt){
+      var s = document.createElement('div'); s.className = cls;
+      var t = document.createElement('h5'); t.textContent = title;
+      var b = document.createElement('div'); b.className = 'bx'; b.textContent = txt;
+      s.appendChild(t); s.appendChild(b); return s;
+    }
+    cmp.appendChild(side('bad', '막연한 프롬프트', e.before));
+    cmp.appendChild(side('good', '개선한 프롬프트', e.after));
+    var ul = document.createElement('ul'); ul.className = 'why';
+    e.why.forEach(function(w){ var li = document.createElement('li'); li.textContent = w; ul.appendChild(li); });
+    var act = document.createElement('div'); act.className = 'actions'; act.style.marginTop = '10px';
+    var b1 = document.createElement('button'); b1.type = 'button'; b1.className = 'btn sm'; b1.textContent = '막연한 예시를 고치기에 불러오기';
+    b1.addEventListener('click', function(){ $('x_input').value = e.before; overrides = {}; fix = {}; showTab('fix'); renderDiag(); });
+    var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'btn sm'; b2.textContent = '개선본 복사';
+    b2.addEventListener('click', function(){ copyText(e.after, b2); });
+    act.appendChild(b1); act.appendChild(b2);
+    pair.appendChild(h); pair.appendChild(cmp); pair.appendChild(ul); pair.appendChild(act); box.appendChild(pair);
+  });
+}
+
+/* ====================== 탭·이벤트 ====================== */
+var currentTab = 'make';
+function showTab(name){
+  currentTab = name;
+  qsa('.tab').forEach(function(b){
+    var on = b.getAttribute('data-tab') === name;
+    b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  ['make','fix','lib','ex'].forEach(function(n){ $('pane-' + n).hidden = n !== name; });
+  if(name === 'make') renderMake();
+  if(name === 'fix') renderDiag();
+}
+function init(){
+  GROUPS.forEach(function(gr){
+    var map = {shot:'f_shot',cam:'f_cam',light:'f_light',style:'f_style',pace:'f_pace',color:'f_color'};
+    fillSelect(map[gr.g], gr.g, gr.auto);
+  });
+  var tn = $('tones');
+  TONES.forEach(function(t){
+    var l = document.createElement('label'); l.className = 'chip';
+    var i = document.createElement('input'); i.type = 'checkbox'; i.name = 'tone'; i.value = t.ko;
+    var s = document.createElement('span'); s.textContent = t.ko;
+    l.appendChild(i); l.appendChild(s); tn.appendChild(l);
+  });
+  var pr = $('presets');
+  PRESETS.forEach(function(p){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'pbtn'; b.setAttribute('data-id', p.id);
+    b.innerHTML = '<b></b><small></small>'; b.querySelector('b').textContent = p.name; b.querySelector('small').textContent = p.desc;
+    b.addEventListener('click', function(){ applyPreset(p); });
+    pr.appendChild(b);
+  });
+  qsa('.tab').forEach(function(b){ b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); }); });
+  qsa('input[name="lvl"]').forEach(function(r){ r.addEventListener('change', function(){ document.body.setAttribute('data-lvl', lvl()); renderMake(); }); });
+  qsa('input[name="kind"]').forEach(function(r){ r.addEventListener('change', renderMake); });
+  qsa('input[name="sceneMode"]').forEach(function(r){ r.addEventListener('change', function(){ syncScenes(); renderMake(); }); });
+  $('addScene').addEventListener('click', function(){ addScene(); renderMake(); });
+  $('makeForm').addEventListener('input', function(e){
+    if(e.target && /^f_/.test(e.target.id)) clearPresetMark();
+    renderMake();
+  });
+  $('makeForm').addEventListener('change', function(e){
+    if(e.target && (/^f_/.test(e.target.id) || e.target.name === 'tone')) clearPresetMark();
+    renderMake();
+  });
+  $('lang').addEventListener('change', function(){ renderMake(); if(currentTab === 'fix') renderFixResult(); });
+  $('tool').addEventListener('change', renderMake);
+  $('m_copy').addEventListener('click', function(){ var t = $('m_result'); copyText(t.classList.contains('ph') ? '' : t.textContent, $('m_copy')); });
+  $('m_dl').addEventListener('click', function(){
+    var t = $('m_result'); if(t.classList.contains('ph')) return;
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([t.textContent], {type:'text/plain;charset=utf-8'}));
+    a.download = 'video-prompt.txt'; document.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  });
+  $('m_example').addEventListener('click', loadExample);
+  $('m_reset').addEventListener('click', resetMake);
+  $('x_input').addEventListener('input', function(){ overrides = {}; renderDiag(); });
+  $('x_clear').addEventListener('click', function(){ $('x_input').value = ''; overrides = {}; fix = {}; renderDiag(); });
+  $('x_copy').addEventListener('click', function(){ copyText(lastImproved, $('x_copy')); });
+  $('x_metacopy').addEventListener('click', function(){ var t = $('x_input').value.trim(); if(t) copyText(metaPrompt(t), $('x_metacopy'), '요청문 복사됨 ✓'); });
+  $('l_search').addEventListener('input', renderLib);
+  renderLib(); renderEx(); syncScenes(); renderMake(); renderDiag();
+}
+init();
+})();
+</script>
+</body>
+</html>
